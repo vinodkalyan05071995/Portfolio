@@ -3,3 +3,4 @@ server/db/billings.db
 server/db/billings.db-shm
 server/db/billings.db-wal
 .env
+.DS_Store
