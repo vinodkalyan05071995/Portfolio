@@ -37,8 +37,6 @@
   .pill { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transition: background .6s, border-color .6s; }
   .brand { gap: 9px; padding: 4px 14px 4px 4px; font-weight: 500; font-size: 14px; letter-spacing: -.02em; text-decoration: none; }
   .brand img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
-  .brand img, .h-badge img { filter: grayscale(1) contrast(1.1) brightness(1.05); transition: filter .4s; }
-  .brand:hover img, .h-badge:hover img { filter: none; }
   .secs a { display: flex; gap: 6px; align-items: baseline; padding: 7px 12px; border-radius: 999px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--mute); transition: background .3s, color .3s; }
   .secs a i { font-style: normal; opacity: .6; font-size: 9px; }
   .secs a:hover { color: var(--fg); }
@@ -60,7 +58,7 @@
   .h-head { position: absolute; left: var(--pad); top: clamp(86px, 12vh, 124px); max-width: min(470px, 62vw); }
   .h-head h1 { font-size: clamp(28px, 3.1vw, 46px); }
   .h-head p { margin-top: 16px; max-width: 34ch; color: var(--mute); font-size: 15px; }
-  .h-badge { position: absolute; right: var(--pad); top: clamp(86px, 12vh, 124px); pointer-events: auto; display: flex; align-items: center; gap: 12px; text-align: right; font-size: 13px; line-height: 1.35; }
+  .h-badge { position: absolute; right: var(--pad); top: clamp(86px, 12vh, 124px); display: flex; align-items: center; gap: 12px; text-align: right; font-size: 13px; line-height: 1.35; }
   .h-badge img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 8px 22px rgba(12,18,38,.25); }
   .h-badge b { display: block; font-weight: 500; font-size: 15px; letter-spacing: -.02em; }
   .h-foot { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: 26px; display: grid; grid-template-columns: 1.2fr 2fr auto; align-items: end; gap: 24px; font-size: 13px; }
@@ -465,23 +463,14 @@ const SW = 5.6, SH = 3.5, SY = 3.0;
 const frameMat = new THREE.MeshStandardMaterial({ color: 0x05070f, roughness: 0.35 });
 const boards = SITES.map((s, i) => {
   const g = new THREE.Group(), k = i < NF ? 1 : 0.62;
-  // Each screenshot rests in a navy duotone and returns to full colour when it is the one in view
-  const on = { value: 0 }, mat = new THREE.MeshBasicMaterial({ map: shots[i] });
-  mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uOn = on;
-    sh.fragmentShader = 'uniform float uOn;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-      vec3 duo = mix(vec3(0.02, 0.035, 0.13), vec3(0.72, 0.8, 1.0), smoothstep(0.0, 0.9, lum));
-      diffuseColor.rgb = mix(duo, diffuseColor.rgb, uOn);`);
-  };
-  const face = new THREE.Mesh(plane, mat); face.scale.set(SW, SH, 1); face.position.set(0, SY, 0.1); face.userData.i = i;
+  const face = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map: shots[i] })); face.scale.set(SW, SH, 1); face.position.set(0, SY, 0.1); face.userData.i = i;
   const body = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.26, SH + 0.26, 0.18), frameMat); body.position.y = SY;
   const legL = new THREE.Mesh(new THREE.BoxGeometry(0.1, SY - SH / 2, 0.1), frameMat), legR = legL.clone();
   legL.position.set(-SW / 2 + 0.5, (SY - SH / 2) / 2, -0.1); legR.position.set(SW / 2 - 0.5, (SY - SH / 2) / 2, -0.1);
   // A thin warm line under each board, like the arches
   const glow = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.26, 0.05, 0.05), stripMat); glow.position.set(0, SY - SH / 2 - 0.2, 0.1);
   g.add(face, body, legL, legR, glow); g.scale.setScalar(k); scene.add(g);
-  return { g, face, on };
+  return { g, face };
 });
 
 // The hall ends in a dark niche that frames the last words
@@ -666,14 +655,13 @@ function frame(now) {
   const s = sp < 0.095 ? 'home' : sp < 0.21 ? 'about' : sp < 0.385 ? 'kit' : sp < 0.525 ? 'exp' : sp < 0.9 ? 'work' : 'contact';
   if (s !== sec) { sec = s; navLinks.forEach((a) => a.classList.toggle('is', a.dataset.go === s)); }
 
-  const free = focus < 0, moreOn = sp > P_MORE - 0.028 && sp < P_MORE + 0.035;
-  boards.forEach((b, i) => { const want = i === focus || i === hover || i === near || (i >= NF && moreOn) ? 1 : 0; b.on.value = RM ? want : lerp(b.on.value, want, want ? 0.05 : 0.09); if (Math.abs(b.on.value - want) > 0.002) dirty = true; });
+  const free = focus < 0;
   show(panels.hero, sp < 0.03 && free);
   show(panels.about, sp > P_ABOUT[0] + 0.004 && sp < P_ABOUT[1] + 0.012);
   show(panels.kit, sp > P_KIT[0] - 0.006 && sp < P_KIT[1] + 0.012);
   show(panels.exp, sp > P_EXP[0] + 0.004 && sp < P_EXP[1] + 0.006);
   show(panels.work, near >= 0 && free);
-  show(panels.more, moreOn && free);
+  show(panels.more, sp > P_MORE - 0.028 && sp < P_MORE + 0.035 && free);
   show(panels.focus, focus >= 0);
   show(panels.contact, sp > 0.95);
   $('#dist').textContent = `Arcade ${String(clamp(Math.round(27 - cam.z), 0, 320)).padStart(3, '0')} / 320 m`;
