@@ -1,731 +1,692 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vinod Kalyan — Freelance Front-End Engineer & Shopify Developer</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vinod Kalyan · Shopify theme engineer</title>
+<meta name="description" content="Vinod Kalyan builds Shopify OS 2.0 themes in Bengaluru, from the Figma file to the Theme Store.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #e6ebf1; --fg: #0c1226; --mute: #566078; --line: rgba(12,18,38,.16); --blob: 236,240,245; --chip: rgba(255,255,255,.7);
+    --solid: #0c1226; --on-solid: #fff; --accent: #3b5bff; --amber: #ffb45e;
+    --sans: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+    --pad: clamp(16px, 2.4vw, 36px);
+  }
+  /* The work section happens after dark */
+  body.night { --fg: #eceae4; --mute: #a4abba; --line: rgba(255,255,255,.18); --blob: 6,9,22; --chip: rgba(14,19,40,.6); --solid: #eceae4; --on-solid: #0c1226; }
+  * { box-sizing: border-box; overflow-anchor: none; }
+  body { margin: 0; background: var(--paper); color: var(--fg); font-family: var(--sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: color .6s; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+  .track { height: 1300vh; height: 1300svh; }
+  .dim { color: var(--mute); }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; color: var(--mute); }
+  .big { font-weight: 500; letter-spacing: -.055em; line-height: 1; }
+
+  /* Top bar: brand, numbered sections, call to action */
+  .nav { position: fixed; z-index: 50; top: 14px; left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; align-items: center; gap: 10px; pointer-events: none; }
+  .nav > * { pointer-events: auto; }
+  .pill { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: var(--chip); border: 1px solid var(--line); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transition: background .6s, border-color .6s; }
+  .brand { gap: 9px; padding: 4px 14px 4px 4px; font-weight: 500; font-size: 14px; letter-spacing: -.02em; text-decoration: none; }
+  .brand img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+  .brand img, .h-badge img { filter: grayscale(1) contrast(1.1) brightness(1.05); transition: filter .4s; }
+  .brand:hover img, .h-badge:hover img { filter: none; }
+  .secs a { display: flex; gap: 6px; align-items: baseline; padding: 7px 12px; border-radius: 999px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; color: var(--mute); transition: background .3s, color .3s; }
+  .secs a i { font-style: normal; opacity: .6; font-size: 9px; }
+  .secs a:hover { color: var(--fg); }
+  .secs a.is { background: var(--solid); color: var(--on-solid); }
+  .cta { gap: 8px; padding: 9px 16px; font-size: 13px; font-weight: 500; text-decoration: none; }
+  .cta::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+  /* Panels sit over the hall; each has a soft cloud behind it so text stays readable */
+  .panel { position: fixed; z-index: 10; opacity: 0; visibility: hidden; transition: opacity .55s, visibility .55s; }
+  .panel.on { opacity: 1; visibility: visible; }
+  .cloud::before { content: ""; position: absolute; inset: -70px -80px; z-index: -1; background: radial-gradient(closest-side, rgba(var(--blob), .97) 45%, rgba(var(--blob), .78) 74%, rgba(var(--blob), 0) 100%); filter: blur(16px); pointer-events: none; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .btn.solid { background: var(--solid); color: var(--on-solid); border-color: transparent; }
+  .btn::after { content: "↗"; font-size: 12px; opacity: .7; }
+  .btn.bare::after { content: none; }
+
+  #p-hero { inset: 0; pointer-events: none; }
+  #p-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(to top, rgba(var(--blob), .92), rgba(var(--blob), 0)); }
+  .h-head { position: absolute; left: var(--pad); top: clamp(86px, 12vh, 124px); max-width: min(470px, 62vw); }
+  .h-head h1 { font-size: clamp(28px, 3.1vw, 46px); }
+  .h-head p { margin-top: 16px; max-width: 34ch; color: var(--mute); font-size: 15px; }
+  .h-badge { position: absolute; right: var(--pad); top: clamp(86px, 12vh, 124px); pointer-events: auto; display: flex; align-items: center; gap: 12px; text-align: right; font-size: 13px; line-height: 1.35; }
+  .h-badge img { width: 54px; height: 54px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 8px 22px rgba(12,18,38,.25); }
+  .h-badge b { display: block; font-weight: 500; font-size: 15px; letter-spacing: -.02em; }
+  .h-foot { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: 26px; display: grid; grid-template-columns: 1.2fr 2fr auto; align-items: end; gap: 24px; font-size: 13px; }
+  .h-foot li { padding: 3px 0; }
+  .h-meta { display: flex; gap: clamp(20px, 4vw, 64px); }
+  .h-meta span { display: block; }
+
+  #p-about { right: calc(var(--pad) + 44px); top: 50%; transform: translateY(-50%); width: min(470px, calc(100vw - 2 * var(--pad))); }
+  #p-about h2 { font-size: clamp(30px, 3.3vw, 48px); }
+  #p-about .say { margin-top: 18px; font-size: 15px; color: var(--mute); }
+  .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 40px; margin-top: 26px; }
+  .stats b { display: block; font-size: 30px; font-weight: 500; letter-spacing: -.05em; line-height: 1.1; }
+  .stats span { font-size: 12px; color: var(--mute); }
+  .with { margin-top: 22px; font-size: 14px; }
+  .with .mono { display: block; margin-bottom: 4px; }
+
+  #p-kit { inset: 0; pointer-events: none; }
+  #p-kit > div { position: absolute; pointer-events: auto; }
+  .k-a { left: var(--pad); top: clamp(96px, 16vh, 150px); width: min(380px, 80vw); }
+  .k-a h2 { font-size: clamp(28px, 2.7vw, 38px); }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .cats button { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); font-family: var(--mono); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+  .cats button.is { background: var(--solid); color: var(--on-solid); border-color: transparent; }
+  .k-b { right: var(--pad); bottom: clamp(40px, 12vh, 110px); width: min(400px, 80vw); }
+  .k-b h3 { margin-top: 6px; font-size: clamp(30px, 3.3vw, 48px); }
+  .k-b p { margin-top: 14px; font-size: 14px; color: var(--mute); }
+  .k-b .list { margin-top: 12px; font-size: 14px; color: var(--fg); }
+
+  #p-exp { left: var(--pad); bottom: clamp(36px, 9vh, 90px); width: min(480px, calc(100vw - 2 * var(--pad))); }
+  #p-exp h2 { font-size: clamp(34px, 4vw, 58px); margin-bottom: 14px; }
+  .job { display: grid; grid-template-columns: 96px 1fr; gap: 0 14px; padding: 13px 0; border-top: 1px solid var(--line); }
+  .job b { font-weight: 500; font-size: 20px; letter-spacing: -.03em; line-height: 1.2; }
+  .job p { grid-column: 2; font-size: 14px; color: var(--mute); }
+  .job .mono { padding-top: 5px; }
+
+  #p-work { bottom: clamp(36px, 9vh, 90px); width: min(440px, calc(100vw - 2 * var(--pad))); }
+  #p-work.at-l { left: var(--pad); }
+  #p-work.at-r { right: var(--pad); }
+  #p-work h2 { margin: 8px 0 12px; font-size: clamp(32px, 3.6vw, 52px); }
+  #p-work .txt { font-size: 15px; color: var(--mute); max-width: 38ch; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+
+  #p-more { left: var(--pad); top: 50%; transform: translateY(-50%); width: min(460px, calc(100vw - 2 * var(--pad))); }
+  #p-more h2 { font-size: clamp(30px, 3.3vw, 46px); margin-bottom: 12px; }
+  #p-more a { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 13px 0; border-top: 1px solid var(--line); text-decoration: none; }
+  #p-more a b { font-weight: 500; font-size: 17px; letter-spacing: -.02em; }
+  #p-more a span:last-child { grid-column: 1; }
+  #p-more a i { font-style: normal; transition: transform .25s; }
+  #p-more a:hover i { transform: translate(3px, -3px); }
+
+  #p-focus { left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 18px; max-width: calc(100vw - 24px); }
+  #p-focus b { font-weight: 500; letter-spacing: -.03em; white-space: nowrap; margin-right: 6px; }
+
+  #p-contact { inset: 0; display: grid; place-items: center; text-align: center; padding: 90px var(--pad) 70px; pointer-events: none; }
+  #p-contact > div { pointer-events: auto; }
+  #p-contact h2 { font-size: clamp(38px, 6.4vw, 96px); }
+  #p-contact .say { margin: 18px auto 0; max-width: 40ch; color: var(--mute); }
+  .mail { display: inline-block; margin-top: 30px; padding-bottom: 6px; border-bottom: 2px solid var(--amber); font-size: clamp(19px, 2.9vw, 42px); font-weight: 500; letter-spacing: -.04em; text-decoration: none; overflow-wrap: anywhere; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 26px; }
+  .foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 18px; display: flex; justify-content: space-between; gap: 12px; }
+  .foot a { text-decoration: none; }
+
+  /* How far down the hall you are */
+  .dist { position: fixed; z-index: 20; right: 10px; top: 50%; transform: translateY(-50%) rotate(90deg); transform-origin: 100% 50%; translate: 0 -60px; padding: 5px 12px; border-radius: 999px; background: var(--solid); color: var(--on-solid); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  #loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: #ecebe7; color: #0c1226; transition: opacity .8s, visibility .8s; }
+  #loader.done { opacity: 0; visibility: hidden; }
+  #loader b { display: block; font-weight: 600; font-size: clamp(64px, 11vw, 150px); letter-spacing: -.06em; line-height: 1; font-variant-numeric: tabular-nums; }
+  #loader u { display: block; height: 2px; margin: 14px 0 10px; background: rgba(12,18,38,.15); }
+  #loader u i { display: block; height: 100%; background: #0c1226; transform-origin: 0 50%; transform: scaleX(0); transition: transform .3s; }
+  #loader span { display: block; text-align: center; font-family: var(--mono); font-size: 11px; color: #566078; }
+
+  /* Plain page when the 3D hall cannot start */
+  .fallback { display: none; }
+  .nogl #gl, .nogl .track, .nogl .dist, .nogl #p-focus, .nogl #p-work, .nogl .secs, .nogl #p-hero::after, .nogl .cloud::before, .nogl .scroll { display: none; }
+  .nogl .panel { position: static; opacity: 1; visibility: visible; transform: none; width: auto; max-width: 860px; margin: 0 auto; padding: 56px var(--pad); display: block; text-align: left; pointer-events: auto; }
+  .nogl .panel > div, .nogl .h-foot { position: static; width: auto; margin-top: 28px; }
+  .nogl #p-hero { padding-top: 120px; }
+  .nogl .fallback { display: block; }
+
+  @media (max-width: 900px) {
+    .secs, .dist { display: none; }
+    .nav { left: 10px; right: 10px; }
+    .h-head { max-width: none; right: var(--pad); top: 78px; }
+    .h-head h1 { font-size: clamp(30px, 8.6vw, 44px); }
+    .h-badge { display: none; }
+    .h-foot { grid-template-columns: 1fr auto; bottom: 18px; }
+    .h-foot ul { display: none; }
+    .h-meta { gap: 18px; }
+    #p-about, #p-more { top: auto; bottom: 22px; transform: none; left: var(--pad); right: var(--pad); width: auto; }
+    .stats { gap: 6px 24px; }
+    .k-a { top: 74px; }
+    .k-b { bottom: 22px; left: var(--pad); right: var(--pad); width: auto; }
+    #p-exp, #p-work, #p-work.at-l, #p-work.at-r { left: var(--pad); right: var(--pad); bottom: 22px; width: auto; }
+    .foot { justify-content: center; }
+    .foot span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .panel, #loader, body, .pill { transition: none; } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/" } }</script>
 </head>
-
 <body>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="loader" role="status"><div><b id="pct">000</b><u><i id="pbar"></i></u><span>Opening the arcade</span></div></div>
 
-    <!-- Custom Cursor -->
-    <div class="cursor"></div>
-    <div class="cursor-outline"></div>
+<nav class="nav" aria-label="Sections">
+  <a class="pill brand" href="#" data-go="home"><img src="assets/hero/avatar.jpg" alt="" width="28" height="28">Vinod Kalyan</a>
+  <div class="pill secs">
+    <a href="#" data-go="home"><i>01</i>Home</a>
+    <a href="#" data-go="about"><i>02</i>About</a>
+    <a href="#" data-go="kit"><i>03</i>Toolkit</a>
+    <a href="#" data-go="exp"><i>04</i>Experience</a>
+    <a href="#" data-go="work"><i>05</i>Work</a>
+    <a href="#" data-go="contact"><i>06</i>Contact</a>
+  </div>
+  <a class="pill cta" href="mailto:vinodkalyan.vk05@gmail.com">Email me</a>
+</nav>
 
-    <!-- Scroll Progress -->
-    <div class="scroll-progress"></div>
-
-    <!-- Animated Background Grid -->
-    <canvas id="grid-canvas"></canvas>
-
-    <!-- Gradient Blobs -->
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-
-    <!-- Navigation -->
-    <nav>
-        <div class="container">
-            <a href="#" class="logo">VK<span>.</span></a>
-            <button class="hamburger" aria-label="Menu">
-                <span></span><span></span><span></span>
-            </button>
-            <ul class="nav-links">
-                <li><a href="#about">About</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li><a href="#portfolio">Portfolio</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#education">Education</a></li>
-                <li><a href="https://vk-portfolio-9lqt.onrender.com/dashboard.html" target="_blank">Dashboard</a></li>
-                <li><a href="#contact" class="nav-cta">Get in Touch</a></li>
-            </ul>
-        </div>
-    </nav>
-
-    <!-- Hero -->
-    <section class="hero">
-        <div class="container">
-            <div class="hero-grid">
-                <div class="hero-content">
-                    <div class="hero-badge">
-                        <span class="dot"></span>
-                        Freelancer — Available for Projects
-                    </div>
-                    <h1>
-                        <span class="reveal-line"><span>I craft</span></span>
-                        <span class="reveal-line"><span class="gradient-text">digital experiences</span></span>
-                        <span class="reveal-line"><span>that convert<span class="accent">.</span></span></span>
-                    </h1>
-                    <p class="hero-desc">
-                        Freelance Front-End Engineer & Shopify Plus Partner with 6+ years of experience turning UI/UX
-                        designs into responsive, accessible, and high-performance web experiences.
-                    </p>
-                    <div class="hero-actions">
-                        <a href="#contact" class="btn btn-primary magnetic">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.5" stroke-linecap="round">
-                                <path d="M22 2L11 13" />
-                                <path d="M22 2L15 22L11 13L2 9L22 2Z" />
-                            </svg>
-                            Let's Talk
-                        </a>
-                        <a href="#portfolio" class="btn btn-outline magnetic">View My Work</a>
-                    </div>
-                </div>
-
-                <div class="hero-visual">
-                    <div class="hero-photo-wrapper">
-                        <!-- Pulsing glow backdrop -->
-                        <div class="photo-glow"></div>
-                        <!-- Animated gradient ring -->
-                        <div class="photo-gradient-ring"></div>
-                        <!-- Rotating dashed ring -->
-                        <div class="photo-ring"></div>
-                        <!-- Second counter-rotating ring -->
-                        <div class="photo-ring photo-ring-2"></div>
-                        <!-- Accent orbit dots -->
-                        <div class="orbit-dot orbit-dot-1"></div>
-                        <div class="orbit-dot orbit-dot-2"></div>
-                        <div class="orbit-dot orbit-dot-3"></div>
-                        <!-- Particle sparkles -->
-                        <div class="photo-particle p1"></div>
-                        <div class="photo-particle p2"></div>
-                        <div class="photo-particle p3"></div>
-                        <div class="photo-particle p4"></div>
-                        <div class="photo-particle p5"></div>
-                        <div class="photo-particle p6"></div>
-                        <!-- The photo -->
-                        <div class="hero-photo">
-                            <img src="assets/vinod-profile.jpg" alt="Vinod Kalyan">
-                            <div class="photo-shine"></div>
-                        </div>
-                        <!-- Status badge on photo -->
-                        <div class="photo-status">
-                            <span class="status-dot"></span>
-                            Available
-                        </div>
-                    </div>
-                    <!-- Floating code snippets -->
-                    <div class="float-code float-1">&lt;div class="hero"&gt;</div>
-                    <div class="float-code float-2">color: #F97316;</div>
-                    <div class="float-code float-3">npm run build</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- About / Terminal Section -->
-    <section id="about" class="about-section">
-        <div class="container">
-            <div class="about-grid">
-                <div class="about-content animate-in">
-                    <div class="section-label">// About Me</div>
-                    <h2 class="section-title">The Person Behind <span class="gradient-text">the Code</span></h2>
-                    <p class="about-text">I'm Vinod Kalyan — a freelance front-end engineer based in Bengaluru, India. I've spent 6+ years turning Figma designs into high-performance web experiences for startups, agencies, and Shopify Plus merchants.</p>
-                    <p class="about-text">When I'm not writing clean, accessible code, you'll find me exploring new frameworks, contributing to open source, or fine-tuning storefront performance for my clients.</p>
-                </div>
-                <div class="about-terminal animate-in">
-                    <div class="card-terminal">
-                        <div class="terminal-bar">
-                            <span class="terminal-dot red"></span>
-                            <span class="terminal-dot yellow"></span>
-                            <span class="terminal-dot green"></span>
-                            <span class="terminal-title">vinod@portfolio ~</span>
-                        </div>
-                        <div class="terminal-body">
-                            <div><span class="prompt">$</span> <span class="key">name:</span> <span
-                                    class="type-line" data-text="Vinod Kalyan"></span></div>
-                            <div><span class="prompt">$</span> <span class="key">role:</span> <span
-                                    class="type-line str" data-text='"Freelance Developer"'></span></div>
-                            <div><span class="prompt">$</span> <span class="key">status:</span> <span
-                                    class="type-line" data-text="Available for hire ✓"
-                                    style="color:var(--green)"></span></div>
-                            <div><span class="prompt">$</span> <span class="key">location:</span> <span
-                                    class="type-line" data-text="Bengaluru, India"></span></div>
-                            <div><span class="prompt">$</span> <span class="key">stack:</span> <span
-                                    class="type-line str"
-                                    data-text='["React", "Shopify", "Webflow", "Node"]'></span></div>
-                            <div><span class="prompt">$</span> <span class="key">partner:</span> <span
-                                    class="type-line" data-text="Shopify Plus ✓"
-                                    style="color:var(--green)"></span></div>
-                            <div class="terminal-cursor-line"><span class="prompt">$</span> <span
-                                    class="blinking-cursor">_</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Tech Stack Marquee -->
-    <div class="marquee-section">
-        <div class="marquee-track">
-            <div class="marquee-content">
-                <span>React.js</span><span class="marquee-dot"></span>
-                <span>Shopify Liquid</span><span class="marquee-dot"></span>
-                <span>JavaScript</span><span class="marquee-dot"></span>
-                <span>Node.js</span><span class="marquee-dot"></span>
-                <span>HTML5</span><span class="marquee-dot"></span>
-                <span>CSS3</span><span class="marquee-dot"></span>
-                <span>SCSS</span><span class="marquee-dot"></span>
-                <span>Bootstrap</span><span class="marquee-dot"></span>
-                <span>Tailwind</span><span class="marquee-dot"></span>
-                <span>jQuery</span><span class="marquee-dot"></span>
-                <span>REST APIs</span><span class="marquee-dot"></span>
-                <span>Git</span><span class="marquee-dot"></span>
-                <span>Figma</span><span class="marquee-dot"></span>
-                <span>Express.js</span><span class="marquee-dot"></span>
-                <span>GSAP</span><span class="marquee-dot"></span>
-                <span>Shopify Plus</span><span class="marquee-dot"></span>
-                <span>Webflow</span><span class="marquee-dot"></span>
-                <span>Motion JS</span><span class="marquee-dot"></span>
-            </div>
-            <div class="marquee-content" aria-hidden="true">
-                <span>React.js</span><span class="marquee-dot"></span>
-                <span>Shopify Liquid</span><span class="marquee-dot"></span>
-                <span>JavaScript</span><span class="marquee-dot"></span>
-                <span>Node.js</span><span class="marquee-dot"></span>
-                <span>HTML5</span><span class="marquee-dot"></span>
-                <span>CSS3</span><span class="marquee-dot"></span>
-                <span>SCSS</span><span class="marquee-dot"></span>
-                <span>Bootstrap</span><span class="marquee-dot"></span>
-                <span>Tailwind</span><span class="marquee-dot"></span>
-                <span>jQuery</span><span class="marquee-dot"></span>
-                <span>REST APIs</span><span class="marquee-dot"></span>
-                <span>Git</span><span class="marquee-dot"></span>
-                <span>Figma</span><span class="marquee-dot"></span>
-                <span>Express.js</span><span class="marquee-dot"></span>
-                <span>GSAP</span><span class="marquee-dot"></span>
-                <span>Shopify Plus</span><span class="marquee-dot"></span>
-                <span>Webflow</span><span class="marquee-dot"></span>
-                <span>Motion JS</span><span class="marquee-dot"></span>
-            </div>
-        </div>
+<main>
+  <section class="panel on" id="p-hero">
+    <div class="h-head">
+      <h1 class="big">Vinod Kalyan <span class="dim">builds Shopify themes a merchant can actually run.</span></h1>
+      <p>OS 2.0 themes from the Figma file to the Theme Store, made in Bengaluru.</p>
     </div>
+    <div class="h-badge">
+      <p><b>Flawless</b>live on the Shopify Theme Store</p>
+      <img src="assets/hero/avatar.jpg" alt="Portrait of Vinod Kalyan" width="54" height="54">
+    </div>
+    <div class="h-foot">
+      <ul>
+        <li>OS 2.0 themes</li>
+        <li>Theme Store builds</li>
+        <li>Figma to theme handoff</li>
+        <li>Speed and accessibility</li>
+      </ul>
+      <div class="h-meta">
+        <p><span class="mono">Role</span>Shopify theme engineer</p>
+        <p><span class="mono">Based in</span>Bengaluru, India</p>
+        <p><span class="mono">Local time</span><span id="clock">--:--</span></p>
+      </div>
+      <p class="mono scroll">Scroll to walk in</p>
+    </div>
+  </section>
 
-    <!-- Experience -->
-    <section id="experience">
-        <div class="container">
-            <div class="animate-in">
-                <div class="section-label">// Experience</div>
-                <h2 class="section-title">Where I've <span class="gradient-text">Worked</span></h2>
-                <p class="section-desc">Over 6 years building performant, accessible web experiences for startups and
-                    agencies across e-commerce and design. Now freelancing and open to new projects.</p>
-            </div>
+  <section class="panel cloud" id="p-about">
+    <h2 class="big">Themes that survive <span class="dim">a real merchant.</span></h2>
+    <p class="say">Six years of front-end work, most of it on Shopify. I build OS 2.0 themes with section and block schemas a merchant can understand, map Figma variables straight into theme settings, and keep the result fast and accessible.</p>
+    <div class="stats">
+      <p><b>6+</b><span>years of front end</span></p>
+      <p><b>30+</b><span>sites shipped</span></p>
+      <p><b>1</b><span>theme on the Theme Store</span></p>
+    </div>
+    <p class="with"><span class="mono">Worked at</span>Ascend Themes, ShopTrade, Lollypop</p>
+  </section>
 
-            <div class="timeline">
-                <div class="timeline-item animate-in">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-header">
-                        <div>
-                            <div class="timeline-role">SDE II</div>
-                            <div class="timeline-company">Ascend Themes</div>
-                        </div>
-                    </div>
-                    <div class="timeline-meta">
-                        <span>Apr 2023 — Present</span>
-                        <span>·</span>
-                        <span>Bengaluru, India · Hybrid</span>
-                    </div>
-                    <div class="timeline-desc">
-                        Building and maintaining premium Shopify themes. Designing, customizing, and optimizing themes to
-                        match brand identity and improve storefront performance at scale.
-                    </div>
-                    <div class="timeline-tags">
-                        <span class="tag">Express.js</span>
-                        <span class="tag">Node.js</span>
-                        <span class="tag">Shopify Liquid</span>
-                    </div>
-                </div>
+  <section class="panel" id="p-kit" aria-label="Toolkit">
+    <div class="k-a cloud">
+      <h2 class="big">What I build <span class="dim">with.</span></h2>
+      <div class="cats" id="cats"></div>
+    </div>
+    <div class="k-b cloud" aria-live="polite">
+      <p class="mono" id="k-count"></p>
+      <h3 class="big" id="k-title"></h3>
+      <p id="k-text"></p>
+      <p class="list" id="k-list"></p>
+    </div>
+  </section>
 
-                <div class="timeline-item animate-in">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-header">
-                        <div>
-                            <div class="timeline-role">Front-End Engineer</div>
-                            <div class="timeline-company">ShopTrade® | Shopify Plus Agency</div>
-                        </div>
-                    </div>
-                    <div class="timeline-meta">
-                        <span>Oct 2022 — Present</span>
-                        <span>·</span>
-                        <span>Bengaluru, India · Full-time</span>
-                    </div>
-                    <div class="timeline-desc">
-                        Building responsive, accessible storefronts for Shopify Plus merchants. Integrating REST APIs
-                        for dynamic, data-driven functionality with WCAG accessibility standards.
-                    </div>
-                    <div class="timeline-tags">
-                        <span class="tag">React.js</span>
-                        <span class="tag">Node.js</span>
-                        <span class="tag">JavaScript</span>
-                        <span class="tag">Shopify</span>
-                    </div>
-                </div>
+  <section class="panel cloud" id="p-exp">
+    <h2 class="big">Experience</h2>
+    <div class="job"><span class="mono">2023 to now</span><b>Ascend Themes</b><p>SDE II. OS 2.0 themes, including Flawless on the Shopify Theme Store.</p></div>
+    <div class="job"><span class="mono">2022 to now</span><b>ShopTrade</b><p>Front-end engineer at a Shopify Plus agency.</p></div>
+    <div class="job"><span class="mono">2019 to 2022</span><b>Lollypop</b><p>Front-end developer at a design studio.</p></div>
+    <div class="job"><span class="mono">Education</span><b>MCA</b><p>Siddaganga Institute of Technology, Tumkur</p></div>
+  </section>
 
-                <div class="timeline-item animate-in">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-header">
-                        <div>
-                            <div class="timeline-role">Frontend Developer</div>
-                            <div class="timeline-company">Lollypop Design Studio</div>
-                        </div>
-                    </div>
-                    <div class="timeline-meta">
-                        <span>Feb 2019 — Jul 2022</span>
-                        <span>·</span>
-                        <span>Bengaluru, India · Full-time</span>
-                    </div>
-                    <div class="timeline-desc">
-                        Converted UI/UX designs into pixel-perfect, responsive web interfaces. Cross-browser testing,
-                        mobile responsiveness, and modern CSS frameworks.
-                    </div>
-                    <div class="timeline-tags">
-                        <span class="tag">CSS</span>
-                        <span class="tag">LESS</span>
-                        <span class="tag">HTML5</span>
-                        <span class="tag">jQuery</span>
-                        <span class="tag">Bootstrap</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+  <section class="panel cloud at-l" id="p-work" aria-label="Selected work" aria-live="polite">
+    <p class="mono" id="w-num"></p>
+    <h2 class="big" id="w-title"></h2>
+    <p class="txt" id="w-text"></p>
+    <div class="acts">
+      <a class="btn solid" id="w-link" target="_blank" rel="noopener">Open site</a>
+      <button class="btn bare" id="w-view" type="button">Look closer</button>
+    </div>
+  </section>
 
-    <!-- Stats Strip -->
-    <section class="stats-strip">
-        <div class="container">
-            <div class="stats-grid">
-                <div class="stat-item animate-in">
-                    <span class="stat-number" data-target="6" data-suffix="+">0</span>
-                    <span class="stat-label">Years Experience</span>
-                </div>
-                <div class="stat-item animate-in">
-                    <span class="stat-number" data-target="30" data-suffix="+">0</span>
-                    <span class="stat-label">Projects Delivered</span>
-                </div>
-                <div class="stat-item animate-in">
-                    <span class="stat-number" data-target="3" data-suffix="">0</span>
-                    <span class="stat-label">Companies</span>
-                </div>
-                <div class="stat-item animate-in">
-                    <span class="stat-number" data-target="100" data-suffix="%">0</span>
-                    <span class="stat-label">Client Satisfaction</span>
-                </div>
-            </div>
-        </div>
-    </section>
+  <section class="panel cloud" id="p-more">
+    <h2 class="big">More work</h2>
+    <div id="more"></div>
+    <ul class="fallback" id="plain"></ul>
+  </section>
 
-    <!-- Portfolio -->
-    <section id="portfolio">
-        <div class="container">
-            <div class="animate-in">
-                <div class="section-label">// Portfolio</div>
-                <h2 class="section-title">Work & <span class="gradient-text">More</span></h2>
-                <p class="section-desc">A few highlights from 30+ projects I've delivered — from Shopify storefronts to
-                    custom web applications and SaaS products.</p>
-            </div>
+  <div class="panel pill" id="p-focus">
+    <b id="f-title"></b>
+    <a class="btn solid" id="f-link" target="_blank" rel="noopener">Open site</a>
+    <button class="btn bare" id="f-close" type="button">Step back</button>
+  </div>
 
-            <div class="portfolio-grid">
-                <a href="https://themes.shopify.com/themes/flawless/presets/flawless" target="_blank"
-                    class="portfolio-card animate-in" data-num="01">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://themes.shopify.com/themes/flawless/presets/flawless&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="Flawless Shopify Theme" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>Flawless — Shopify Theme</h3>
-                        <p>Premium Shopify theme built for the Shopify Theme Store.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">Shopify</span>
-                            <span class="tag">Liquid</span>
-                            <span class="tag">JavaScript</span>
-                        </div>
-                    </div>
-                </a>
+  <section class="panel" id="p-contact">
+    <div>
+      <h2 class="big">Ready to build<br><span class="dim">your storefront?</span></h2>
+      <p class="say">A new theme, a Theme Store submission, or a Figma file that needs to become a store. Tell me what you are making.</p>
+      <a class="mail" href="mailto:vinodkalyan.vk05@gmail.com">vinodkalyan.vk05@gmail.com</a>
+      <div class="links">
+        <button class="btn bare" id="copy" type="button">Copy email</button>
+        <a class="btn" href="https://www.linkedin.com/in/vinod-kalyan" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="btn" href="https://github.com/vinodkalyan05071995" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn bare" href="tel:+918050364337">+91 80503 64337</a>
+      </div>
+    </div>
+    <p class="foot mono"><span>© 2026 Vinod Kalyan</span><span>Shopify theme engineer, Bengaluru</span><a href="#" data-go="home">Back to top</a></p>
+  </section>
+</main>
+<div class="track" id="track" aria-hidden="true"></div>
+<div class="dist" id="dist" aria-hidden="true">Arcade 000 / 320 m</div>
 
-                <a href="https://kinaracapital.com/" target="_blank" class="portfolio-card animate-in" data-num="02">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://kinaracapital.com&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="Kinara Capital" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>Kinara Capital</h3>
-                        <p>Fintech lending platform with a modern, responsive web presence.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">HTML</span>
-                            <span class="tag">CSS</span>
-                            <span class="tag">JavaScript</span>
-                        </div>
-                    </div>
-                </a>
+<script>
+// Shared data, and the plain page if 3D never starts
+window.SITES = [
+  { shot: 'flawless', url: 'https://themes.shopify.com/themes/flawless/presets/flawless', kind: 'Shopify theme', title: 'Flawless', text: 'A premium OS 2.0 theme on the Shopify Theme Store, built and maintained at Ascend Themes.', link: 'See the theme' },
+  { shot: 'kinara', url: 'https://kinaracapital.com/', kind: 'Fintech', title: 'Kinara', text: 'The MSME lending site for a fintech lender.' },
+  { shot: 'stonex', url: 'https://www.stonex.com/', kind: 'Financial services', title: 'StoneX', text: 'Data-heavy interface work for a financial services group.' },
+  { shot: 'impress', url: 'https://impress.ai/', kind: 'AI recruitment', title: 'Impress.ai', text: 'The front end of an AI recruitment platform.' },
+  { shot: 'trukkin', url: 'https://www.trukkin.com/', kind: 'Logistics', title: 'Trukkin', text: 'A freight and logistics platform working across the GCC.' },
+  { shot: 'navikenz', url: 'https://navikenz.com/', kind: 'Enterprise AI', title: 'Navikenz', text: 'The corporate site for an enterprise AI firm.' },
+  { shot: 'stax', url: 'https://wonderful-daifuku-334204.netlify.app/', kind: 'Scroll site', title: 'Stax Labs', text: 'A full-page scroll site driven by GSAP motion.' },
+  { shot: 'mintcad', url: 'https://splendorous-treacle-dd8ffe.netlify.app/', kind: '3D printing', title: 'MintCAD', text: 'Jullienne, a free slicer for 3D printing.' },
+];
+window.FEATURED = 5;
+window.KIT = [
+  { name: 'Shopify', text: 'OS 2.0 themes built on sections and blocks, with schemas a merchant can read.', items: ['Theme blocks', 'App blocks', 'Sections everywhere', 'Metafields', 'Metaobjects', 'Settings schema', 'Shopify CLI', 'Theme Check', 'Theme Store review', 'Storefront API'] },
+  { name: 'Design handoff', text: 'Figma variables mapped straight into theme settings, so design and code stay in step.', items: ['Figma Dev Mode', 'Figma MCP handoff', 'Design tokens', 'Design systems', 'Pixel-accurate builds'] },
+  { name: 'Front end', text: 'The front-end stack behind the themes and the sites around them.', items: ['JavaScript ES6+', 'React', 'Node and Express', 'SCSS', 'Tailwind', 'GSAP', 'Webflow'] },
+  { name: 'Quality', text: 'Fast, accessible, and easy to review.', items: ['WCAG 2.1 and ARIA', 'Core Web Vitals', 'SEO', 'Git'] },
+];
+document.querySelector('#plain').innerHTML = SITES.slice(0, FEATURED).map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${s.title}: ${s.text}</a></li>`).join('');
+document.querySelector('#more').innerHTML = SITES.slice(FEATURED).map((s) => `<a href="${s.url}" target="_blank" rel="noopener"><b>${s.title}</b><i>↗</i><span class="mono">${s.kind}</span></a>`).join('');
+window.plainPage = () => { if (window.__gl) return; document.documentElement.classList.add('nogl'); document.querySelector('#loader').classList.add('done'); };
+setTimeout(window.plainPage, 12000);
+addEventListener('error', window.plainPage, true);
+const clock = () => { document.querySelector('#clock').textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date()); };
+clock(); setInterval(clock, 20000);
+document.querySelector('#copy').addEventListener('click', (e) => { navigator.clipboard?.writeText('vinodkalyan.vk05@gmail.com').then(() => { e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy email'; }, 1600); }); });
+</script>
 
-                <a href="https://www.eshakti.com/" target="_blank" class="portfolio-card animate-in" data-num="03">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://www.eshakti.com&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="eShakti" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>eShakti</h3>
-                        <p>Custom fashion e-commerce storefront with personalization features.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">HTML</span>
-                            <span class="tag">CSS</span>
-                            <span class="tag">jQuery</span>
-                        </div>
-                    </div>
-                </a>
+<script type="module">
+import * as THREE from 'three';
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
+import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-                <a href="https://www.trukkin.com/" target="_blank" class="portfolio-card animate-in" data-num="04">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://www.trukkin.com&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="Trukkin" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>Trukkin</h3>
-                        <p>Logistics and freight platform with clean, professional interface.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">HTML</span>
-                            <span class="tag">CSS</span>
-                            <span class="tag">Bootstrap</span>
-                        </div>
-                    </div>
-                </a>
+const $ = (s) => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LOCAL = location.protocol === 'file:';
+const N = SITES.length, NF = FEATURED;
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ease = (t) => t * t * (3 - 2 * t);
+const step = (a, b, v) => ease(clamp((v - a) / (b - a), 0, 1));
+const rnd = (i, n) => { const v = Math.sin(i * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v); };
 
-                <a href="https://navikenz.com/" target="_blank" class="portfolio-card animate-in" data-num="05">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://navikenz.com&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="Navikenz" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>Navikenz</h3>
-                        <p>Corporate website with modern UI and responsive design.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">HTML</span>
-                            <span class="tag">CSS</span>
-                            <span class="tag">JavaScript</span>
-                        </div>
-                    </div>
-                </a>
+const weak = (navigator.hardwareConcurrency || 8) <= 4 || matchMedia('(max-width: 900px)').matches;
+const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' });
+renderer.toneMapping = THREE.NeutralToneMapping;
+const scene = new THREE.Scene();
+const DAY = { fog: new THREE.Color(0xdde4ec), floor: new THREE.Color(0xd9dee5), sky: new THREE.Color(0xffffff) };
+const NIGHT = { fog: new THREE.Color(0x060916), floor: new THREE.Color(0x090d1f), sky: new THREE.Color(0x0a0f24) };
+scene.fog = new THREE.Fog(DAY.fog.getHex(), 30, 190);
+scene.background = DAY.fog.clone();
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 900);
 
-                <a href="https://impress.ai/" target="_blank" class="portfolio-card animate-in" data-num="06">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://impress.ai&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="Impress.ai" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>Impress.ai</h3>
-                        <p>AI-powered recruitment automation platform with polished front-end.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">React</span>
-                            <span class="tag">CSS</span>
-                            <span class="tag">JavaScript</span>
-                        </div>
-                    </div>
-                </a>
+// ----- assets: inline screenshots when opened from disk, where WebGL may not read image files -----
+const script = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+let loaded = 0; const TOTAL = N + 2;
+const tick = () => { loaded++; const v = loaded / TOTAL; $('#pct').textContent = String(Math.round(v * 100)).padStart(3, '0'); $('#pbar').style.transform = `scaleX(${v})`; };
+const loader = new THREE.TextureLoader();
+const tex = async (url) => { const t = await loader.loadAsync(url); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; tick(); return t; };
+if (LOCAL) await script('assets/work/shots.js');
+const [shots, font] = await Promise.all([
+  Promise.all(SITES.map((s) => tex(LOCAL ? window.VK_SHOTS[s.shot] : `assets/work/${s.shot}.jpg`))),
+  new FontLoader().loadAsync('https://cdn.jsdelivr.net/npm/three@0.165.0/examples/fonts/helvetiker_bold.typeface.json').then((f) => { tick(); return f; }),
+  (document.fonts ? Promise.all([document.fonts.load('500 40px "Geist"'), document.fonts.load('400 20px "Geist Mono"')]) : Promise.resolve()).catch(() => {}).then(tick),
+]);
+const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 
-                <a href="https://www.stonex.com/" target="_blank" class="portfolio-card animate-in" data-num="07">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://www.stonex.com&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="StoneX" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>StoneX</h3>
-                        <p>Financial services platform with data-rich, responsive UI.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">React</span>
-                            <span class="tag">JavaScript</span>
-                            <span class="tag">CSS</span>
-                        </div>
-                    </div>
-                </a>
+// ----- light: soft studio reflections, a sun by day, a little moonlight by night -----
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const hemi = new THREE.HemisphereLight(0xffffff, 0x9aa6bc, 0.55);
+const HEMI_D = new THREE.Color(0xffffff), HEMI_N = new THREE.Color(0x4f66c4);
+const sun = new THREE.DirectionalLight(0xfff4e6, 1.1); sun.position.set(-8, 16, 10);
+scene.add(hemi, sun);
 
-                <a href="https://wonderful-daifuku-334204.netlify.app/" target="_blank"
-                    class="portfolio-card animate-in" data-num="08">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://wonderful-daifuku-334204.netlify.app&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="Stax Labs" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>Stax Labs</h3>
-                        <p>Tech lab website with fullpage scroll, GSAP animations, and interactive UI.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">HTML</span>
-                            <span class="tag">CSS</span>
-                            <span class="tag">GSAP</span>
-                            <span class="tag">Bootstrap</span>
-                        </div>
-                    </div>
-                </a>
+// Sky: a gradient with soft clouds, darkened by tint at night
+const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 20), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, map: canvasTex(1024, 512, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#8fa6c4'); g.addColorStop(0.42, '#c4d0df'); g.addColorStop(0.52, '#e3e9f0'); g.addColorStop(1, '#e3e9f0');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 90; i++) {
+    const x = rnd(i, 1) * w, y = h * (0.08 + rnd(i, 2) * 0.36), r = 40 + rnd(i, 3) * 110;
+    const b = c.createRadialGradient(x, y, 0, x, y, r); b.addColorStop(0, 'rgba(255,255,255,.16)'); b.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = b; c.fillRect(x - r, y - r * 0.5, r * 2, r);
+  }
+}) }));
+sky.renderOrder = -10; scene.add(sky);
 
-                <a href="https://splendorous-treacle-dd8ffe.netlify.app/" target="_blank"
-                    class="portfolio-card animate-in" data-num="09">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://splendorous-treacle-dd8ffe.netlify.app&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="MintCAD" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>MintCAD — Jullienne Slicer</h3>
-                        <p>3D printing web application with slicer software and project management.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">React</span>
-                            <span class="tag">JavaScript</span>
-                            <span class="tag">CSS</span>
-                        </div>
-                    </div>
-                </a>
+// ----- the arcade: a long hall of stone arches with a warm light strip inside each one -----
+const GAP = 7, COUNT = 44, Z0 = -6, R = 4.5, LEG = 4, T = 0.9, END = Z0 - (COUNT - 1) * GAP;
+const archShape = new THREE.Shape();
+archShape.moveTo(-R - T, 0); archShape.lineTo(-R - T, LEG); archShape.absarc(0, LEG, R + T, Math.PI, 0, true); archShape.lineTo(R + T, 0);
+archShape.lineTo(R, 0); archShape.lineTo(R, LEG); archShape.absarc(0, LEG, R, 0, Math.PI, false); archShape.lineTo(-R, 0); archShape.closePath();
+const archGeo = new THREE.ExtrudeGeometry(archShape, { depth: 1.3, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 2, curveSegments: 28 });
+archGeo.translate(0, 0, -0.65);
+const stone = new THREE.MeshStandardMaterial({ color: 0xb4b8be, roughness: 0.62, emissive: 0xffa24a, emissiveIntensity: 0 });
+const arches = new THREE.InstancedMesh(archGeo, stone, COUNT);
+const stripPts = [];
+for (let i = 0; i <= 6; i++) stripPts.push(new THREE.Vector3(-(R + 0.3), 0.3 + (LEG - 0.3) * (i / 6), 0.74));
+for (let i = 1; i < 32; i++) { const a = Math.PI - (i / 32) * Math.PI; stripPts.push(new THREE.Vector3(Math.cos(a) * (R + 0.3), LEG + Math.sin(a) * (R + 0.3), 0.74)); }
+for (let i = 0; i <= 6; i++) stripPts.push(new THREE.Vector3(R + 0.3, LEG - (LEG - 0.3) * (i / 6), 0.74));
+const AMBER = new THREE.Color(0xffb061);
+const stripMat = new THREE.MeshBasicMaterial({ color: AMBER.clone(), fog: false });
+const strips = new THREE.InstancedMesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(stripPts), 140, 0.05, 6), stripMat, COUNT);
+// Dark fins between the arches break the daylight into bands
+const finMat = new THREE.MeshStandardMaterial({ color: 0x0f1a3c, roughness: 0.4 });
+const fins = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 11, 1.5), finMat, (COUNT - 1) * 6);
+const mtx = new THREE.Matrix4();
+for (let i = 0; i < COUNT; i++) {
+  mtx.makeTranslation(0, 0, Z0 - i * GAP); arches.setMatrixAt(i, mtx); strips.setMatrixAt(i, mtx);
+  if (i < COUNT - 1) for (let k = 0; k < 3; k++) for (let s = 0; s < 2; s++) { mtx.makeTranslation((s ? 1 : -1) * 6.4, 5.5, Z0 - i * GAP - 1.75 * (k + 1)); fins.setMatrixAt(i * 6 + k * 2 + s, mtx); }
+}
+scene.add(arches, strips, fins);
 
-                <a href="https://69a84cfe7fb48900080ba273--ezer-web.netlify.app/" target="_blank"
-                    class="portfolio-card animate-in" data-num="10">
-                    <div class="portfolio-img">
-                        <img src="https://api.microlink.io/?url=https://69a84cfe7fb48900080ba273--ezer-web.netlify.app/us/&screenshot=true&meta=false&embed=screenshot.url"
-                            alt="Ezerz" loading="lazy">
-                        <div class="portfolio-overlay">
-                            <span class="portfolio-view">View Project &rarr;</span>
-                        </div>
-                    </div>
-                    <div class="portfolio-info">
-                        <h3>Ezerz</h3>
-                        <p>Automotive solutions platform with DMS management, photo studio, and website tools.</p>
-                        <div class="portfolio-tags">
-                            <span class="tag">HTML</span>
-                            <span class="tag">CSS</span>
-                            <span class="tag">Bootstrap</span>
-                            <span class="tag">JavaScript</span>
-                        </div>
-                    </div>
-                </a>
-            </div>
+// Floor: a real mirror under a banded, slightly see-through surface
+const LEN = 30 - END + 30, MID = (30 + END - 30) / 2;
+if (!weak) { const mirror = new Reflector(new THREE.PlaneGeometry(90, LEN), { color: 0x8d949e, textureWidth: 1024, textureHeight: 1024, clipBias: 0.003 }); mirror.rotation.x = -Math.PI / 2; mirror.position.set(0, 0, MID); scene.add(mirror); }
+const bandTex = canvasTex(8, 256, (c, w, h) => { c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(120,132,154,.5)'); g.addColorStop(0.16, 'rgba(120,132,154,0)'); g.addColorStop(0.5, 'rgba(120,132,154,0)'); g.addColorStop(0.58, 'rgba(120,132,154,.34)'); g.addColorStop(0.66, 'rgba(120,132,154,0)'); g.addColorStop(1, 'rgba(120,132,154,.5)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+bandTex.wrapT = THREE.RepeatWrapping; bandTex.repeat.set(1, LEN / GAP);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, LEN), new THREE.MeshBasicMaterial({ map: bandTex, color: DAY.floor.clone(), transparent: true, opacity: weak ? 1 : 0.8, depthWrite: false }));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0.01, MID); floor.renderOrder = 1; scene.add(floor);
 
-            <div class="portfolio-more animate-in">
-                <p>+ 20 more projects across e-commerce, SaaS, fintech & logistics</p>
-                <a href="#contact" class="btn btn-outline magnetic">Let's Discuss Your Project</a>
-            </div>
-        </div>
-    </section>
+// Section names set into the floor
+const floorWord = (text, z, light) => {
+  let aspect = 4;
+  const map = canvasTex(1024, 200, (c) => { c.font = '600 170px "Geist", sans-serif'; const w = Math.ceil(c.measureText(text).width) + 20; c.canvas.width = w; aspect = w / 200; c.font = '600 170px "Geist", sans-serif'; c.fillStyle = light ? '#ffffff' : '#0c1226'; c.textBaseline = 'middle'; c.fillText(text, 10, 108); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map, transparent: true, opacity: light ? 0.16 : 0.2, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.scale.set(1.5 * aspect, 1.5, 1); m.position.set(0, 0.03, z); m.renderOrder = 2; scene.add(m);
+};
+floorWord('ABOUT', -17); floorWord('TOOLKIT', -52); floorWord('EXPERIENCE', -101); floorWord('SELECTED WORK', -143, true); floorWord('CONTACT', END + 24, true);
 
-    <div class="divider"></div>
+// ----- name: the surname stands in front of the hall and reflects in the floor -----
+const nameG = new THREE.Group(); scene.add(nameG);
+const nameMat = new THREE.MeshStandardMaterial({ color: 0x0d1634, roughness: 0.28, metalness: 0.15 });
+let nameW = 0, capH = 0;
+[...'KALYAN'].forEach((ch) => {
+  const geo = new TextGeometry(ch, { font, size: 1, depth: 0.36, curveSegments: 10, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.015, bevelSegments: 3 });
+  geo.computeBoundingBox(); capH = Math.max(capH, geo.boundingBox.max.y);
+  const m = new THREE.Mesh(geo, nameMat); m.position.set(nameW, 0.02, -0.18); nameG.add(m);
+  nameW += (font.data.glyphs[ch].ha / font.data.resolution) * 1.0;
+});
+nameG.children.forEach((m) => { m.position.x -= nameW / 2; });
 
-    <!-- Skills -->
-    <section id="skills">
-        <div class="container">
-            <div class="animate-in">
-                <div class="section-label">// Skills</div>
-                <h2 class="section-title">What I <span class="gradient-text">Bring</span></h2>
-                <p class="section-desc">A full-spectrum front-end toolkit honed across years of production work in
-                    e-commerce and design agencies.</p>
-            </div>
+// ----- toolkit: pills floating in the hall; the chosen group lights up -----
+const plane = new THREE.PlaneGeometry(1, 1);
+const chips = [];
+KIT.forEach((cat, ci) => cat.items.forEach((label) => {
+  let aspect = 1;
+  const map = canvasTex(512, 96, (x) => { x.font = '500 44px "Geist", sans-serif'; const w = Math.ceil(x.measureText(label).width) + 84; x.canvas.width = w; aspect = w / 96; x.font = '500 44px "Geist", sans-serif'; x.fillStyle = '#ffffff'; x.textBaseline = 'middle'; x.fillText(label, 42, 51); });
+  const sh = new THREE.Shape(), w = aspect / 2 - 0.5;
+  sh.absarc(w, 0, 0.5, -Math.PI / 2, Math.PI / 2, false); sh.absarc(-w, 0, 0.5, Math.PI / 2, Math.PI * 1.5, false);
+  const pill = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.03, bevelSegments: 2, curveSegments: 12 }), new THREE.MeshStandardMaterial({ color: 0x141d42, roughness: 0.4 }));
+  const text = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false }));
+  text.scale.set(aspect, 1, 1); text.position.z = 0.21;
+  const g = new THREE.Group(); g.add(pill, text); g.userData = { cat: ci, pill, ph: chips.length }; scene.add(g); chips.push(g);
+}));
+const CHIP_ON = new THREE.Color(0x3b5bff), CHIP_OFF = new THREE.Color(0x141d42);
 
-            <div class="skills-grid">
-                <div class="skill-card animate-in">
-                    <div class="skill-icon">⚛</div>
-                    <h3>Frontend Frameworks</h3>
-                    <p>Building component-driven UIs with modern JavaScript frameworks and libraries.</p>
-                    <div class="skill-list">
-                        <span class="skill-pill">React.js</span>
-                        <span class="skill-pill">JavaScript (ES6+)</span>
-                        <span class="skill-pill">jQuery</span>
-                        <span class="skill-pill">Node.js</span>
-                        <span class="skill-pill">Express.js</span>
-                    </div>
-                </div>
+// ----- experience: three banners standing along the right side -----
+const JOBS = [['Now', 'Ascend Themes', 'SDE II'], ['Since 2022', 'ShopTrade', 'Front-end engineer'], ['2019 to 2022', 'Lollypop', 'Front-end developer']];
+const banners = JOBS.map(([when, who, role], i) => {
+  const map = canvasTex(560, 980, (c, w, h) => {
+    c.fillStyle = '#f1efea'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#566078'; c.font = '400 26px "Geist Mono", monospace'; c.fillText(when, 44, 76);
+    c.fillStyle = '#0c1226'; c.font = '500 78px "Geist", sans-serif'; who.split(' ').forEach((word, k) => c.fillText(word, 40, 190 + k * 82));
+    c.fillStyle = '#566078'; c.font = '400 30px "Geist", sans-serif'; c.fillText(role, 44, 190 + who.split(' ').length * 82);
+    c.strokeStyle = 'rgba(12,18,38,.3)'; c.lineWidth = 2;
+    for (let k = 0; k < 7; k++) { const s = 60 + k * 26; c.strokeRect(w / 2 - s / 2 - 40 + i * 40, 640 - s / 2, s, s); }
+    c.fillStyle = 'rgba(12,18,38,.1)'; c.font = '600 150px "Geist", sans-serif'; c.fillText(String(i + 1).padStart(2, '0'), 36, h - 50);
+  });
+  const g = new THREE.Group();
+  const face = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ map, color: 0xdcdcdc })); face.scale.set(2.6, 4.55, 1); face.position.set(0, 2.45, 0.08);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.7, 4.65, 0.14), finMat); body.position.y = 2.45;
+  g.add(face, body); scene.add(g);
+  return g;
+});
 
-                <div class="skill-card animate-in">
-                    <div class="skill-icon">🛒</div>
-                    <h3>Shopify & E-Commerce</h3>
-                    <p>Custom theme development, storefront optimization, and Shopify Plus partner workflows.</p>
-                    <div class="skill-list">
-                        <span class="skill-pill">Shopify Liquid</span>
-                        <span class="skill-pill">Theme Dev</span>
-                        <span class="skill-pill">Storefront API</span>
-                        <span class="skill-pill">Shopify Plus</span>
-                    </div>
-                </div>
+// ----- work: lit boards standing in the hall after dark -----
+const SW = 5.6, SH = 3.5, SY = 3.0;
+const frameMat = new THREE.MeshStandardMaterial({ color: 0x05070f, roughness: 0.35 });
+const boards = SITES.map((s, i) => {
+  const g = new THREE.Group(), k = i < NF ? 1 : 0.62;
+  // Each screenshot rests in a navy duotone and returns to full colour when it is the one in view
+  const on = { value: 0 }, mat = new THREE.MeshBasicMaterial({ map: shots[i] });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uOn = on;
+    sh.fragmentShader = 'uniform float uOn;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+      vec3 duo = mix(vec3(0.02, 0.035, 0.13), vec3(0.72, 0.8, 1.0), smoothstep(0.0, 0.9, lum));
+      diffuseColor.rgb = mix(duo, diffuseColor.rgb, uOn);`);
+  };
+  const face = new THREE.Mesh(plane, mat); face.scale.set(SW, SH, 1); face.position.set(0, SY, 0.1); face.userData.i = i;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.26, SH + 0.26, 0.18), frameMat); body.position.y = SY;
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.1, SY - SH / 2, 0.1), frameMat), legR = legL.clone();
+  legL.position.set(-SW / 2 + 0.5, (SY - SH / 2) / 2, -0.1); legR.position.set(SW / 2 - 0.5, (SY - SH / 2) / 2, -0.1);
+  // A thin warm line under each board, like the arches
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.26, 0.05, 0.05), stripMat); glow.position.set(0, SY - SH / 2 - 0.2, 0.1);
+  g.add(face, body, legL, legR, glow); g.scale.setScalar(k); scene.add(g);
+  return { g, face, on };
+});
 
-                <div class="skill-card animate-in">
-                    <div class="skill-icon">🎨</div>
-                    <h3>Styling & Layout</h3>
-                    <p>Responsive, cross-browser designs with modern CSS tooling and preprocessors.</p>
-                    <div class="skill-list">
-                        <span class="skill-pill">HTML5</span>
-                        <span class="skill-pill">CSS3</span>
-                        <span class="skill-pill">SCSS / LESS</span>
-                        <span class="skill-pill">Bootstrap</span>
-                        <span class="skill-pill">Tailwind</span>
-                    </div>
-                </div>
+// The hall ends in a dark niche that frames the last words
+const nicheShape = new THREE.Shape(); nicheShape.moveTo(-R, 0); nicheShape.lineTo(-R, LEG); nicheShape.absarc(0, LEG, R, Math.PI, 0, true); nicheShape.lineTo(R, 0); nicheShape.closePath();
+const niche = new THREE.Mesh(new THREE.ShapeGeometry(nicheShape, 28), new THREE.MeshBasicMaterial({ color: 0x04060f })); niche.position.set(0, 0, END - 0.5); scene.add(niche);
+const wall = new THREE.Mesh(new THREE.BoxGeometry(60, 30, 1), stone); wall.position.set(0, 15, END - 1.3); scene.add(wall);
 
-                <div class="skill-card animate-in">
-                    <div class="skill-icon">🚀</div>
-                    <h3>Performance & Quality</h3>
-                    <p>Ensuring fast load times, SEO, accessibility compliance, and seamless UX.</p>
-                    <div class="skill-list">
-                        <span class="skill-pill">REST APIs</span>
-                        <span class="skill-pill">WCAG</span>
-                        <span class="skill-pill">Image Optimization</span>
-                        <span class="skill-pill">Lazy Loading</span>
-                        <span class="skill-pill">SEO</span>
-                    </div>
-                </div>
+// ----- post: bloom so the light strips glow -----
+let composer = null, bloom = null;
+if (!weak) {
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.2, 0.5, 1.15); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+}
 
-                <div class="skill-card animate-in">
-                    <div class="skill-icon">🔧</div>
-                    <h3>Tools & Workflow</h3>
-                    <p>Version control, dev tooling, and cross-browser QA for production codebases.</p>
-                    <div class="skill-list">
-                        <span class="skill-pill">Git</span>
-                        <span class="skill-pill">GitHub</span>
-                        <span class="skill-pill">VS Code</span>
-                        <span class="skill-pill">Figma</span>
-                        <span class="skill-pill">Webflow</span>
-                        <span class="skill-pill">Chrome DevTools</span>
-                    </div>
-                </div>
+// ----- path through the hall, rebuilt when the window shape changes -----
+const P_ABOUT = [0.10, 0.19], P_KIT = [0.23, 0.36], P_EXP = [0.40, 0.50], P_W0 = 0.565, P_WS = 0.055, P_MORE = 0.85, DWELL = 0.013, P_NIGHT = [0.5, 0.548];
+const stopP = (i) => P_W0 + Math.min(i, NF - 1) * P_WS;
+const GO = { home: 0, about: 0.145, kit: 0.24, exp: 0.45, work: P_W0, contact: 1 };
+let keys = [], focusPose = [], sides = [], mobile = false;
+function layout() {
+  const W = innerWidth, H = innerHeight, aspect = W / H;
+  mobile = aspect < 0.85;
+  const dpr = Math.min(devicePixelRatio, weak ? 1.25 : 2);
+  renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+  if (composer) { composer.setPixelRatio(dpr); composer.setSize(W, H); }
+  camera.fov = mobile ? 62 : 45; camera.aspect = aspect; camera.updateProjectionMatrix();
+  const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), tanH = tanV * aspect;
 
-                <div class="skill-card animate-in">
-                    <div class="skill-icon">♿</div>
-                    <h3>Accessibility & Standards</h3>
-                    <p>Building inclusive experiences that work for all users across devices and assistive tech.</p>
-                    <div class="skill-list">
-                        <span class="skill-pill">WCAG 2.1</span>
-                        <span class="skill-pill">ARIA</span>
-                        <span class="skill-pill">Responsive Design</span>
-                        <span class="skill-pill">Cross-Browser</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+  // Entrance: the name spans most of the view, the hall rises behind it
+  const startZ = 25, u = clamp((1.42 * startZ * tanH) / nameW, 1.4, 5.6);
+  nameG.scale.setScalar(u); nameG.position.set(0, 0, 2);
+  const top = capH * u, eye = 2.7;
+  const kf = [
+    { p: 0, pos: [0, mobile ? 4.2 : 3.4, startZ + 2], tgt: [0, mobile ? 5.5 : 3.6, 0] },
+    { p: 0.05, pos: [0, top + 5.5, 12], tgt: [0, 3, -30] },
+    { p: 0.09, pos: [0, eye, -9], tgt: [0, 3, -80] },
+    // About: turn a little right so the hall sits left of the text
+    { p: P_ABOUT[0], pos: [mobile ? 0 : -0.7, eye, -11], tgt: [mobile ? 0 : 7, mobile ? 5 : 3, -80] },
+    { p: P_ABOUT[1], pos: [mobile ? 0 : -0.7, eye, -40], tgt: [mobile ? 0 : 7, mobile ? 5 : 3, -110] },
+    { p: P_KIT[0], pos: [0, eye, -46], tgt: [0, mobile ? 4.2 : 3.2, -116] },
+    { p: P_KIT[1], pos: [0, eye, -90], tgt: [0, mobile ? 4.2 : 3.2, -160] },
+    { p: P_EXP[0], pos: [mobile ? 0 : -0.9, eye, -95], tgt: [mobile ? 2 : -3, mobile ? 4.6 : 3, -150] },
+    { p: P_EXP[1], pos: [mobile ? 0 : -0.9, eye, -127], tgt: [mobile ? 2 : -3, mobile ? 4.6 : 3, -182] },
+  ];
 
-    <div class="divider"></div>
+  chips.forEach((g, i) => {
+    const side = i % 2 ? 1 : -1, d = g.userData;
+    g.scale.setScalar(mobile ? 0.3 : 0.4);
+    g.position.set(side * ((mobile ? 0.7 : 1.5) + rnd(i, 1) * (mobile ? 1.1 : 2.4)), d.y0 = (mobile ? 2.6 : 1.1) + rnd(i, 2) * 4.2, -52 - (i / chips.length) * 42);
+    g.rotation.y = -side * 0.3;
+  });
+  banners.forEach((g, i) => { g.position.set(mobile ? 1.5 : 3.0, 0, -106 - i * 11); g.rotation.y = mobile ? -0.35 : -0.6; g.scale.setScalar(mobile ? 0.7 : 1); });
 
-    <!-- Education -->
-    <section id="education">
-        <div class="container">
-            <div class="animate-in">
-                <div class="section-label">// Education</div>
-                <h2 class="section-title">Background</h2>
-            </div>
+  // Work: boards alternate sides; each stop faces one, the caption takes the other side
+  focusPose = []; sides = [];
+  const D = Math.max(9.5, SW / 0.9 / (2 * tanH)), Df = Math.max(SH / 0.78 / (2 * tanV), SW / 0.92 / (2 * tanH));
+  const place = (b, x, z, yaw, k) => {
+    b.g.position.set(x, 0, z); b.g.rotation.y = yaw;
+    const nx = Math.sin(yaw), nz = Math.cos(yaw);
+    focusPose.push({ pos: [x + nx * Df * k, SY * k, z + nz * Df * k], tgt: [x, SY * k, z] });
+  };
+  for (let i = 0; i < NF; i++) {
+    const s = i % 2 ? -1 : 1, x = s * (mobile ? 0.5 : 2.7), z = -150 - i * 20, yaw = -s * (mobile ? 0.12 : 0.5);
+    place(boards[i], x, z, yaw, 1); sides.push(s);
+    const pose = { pos: [mobile ? 0 : -s * 1.2, 2.9, z + D], tgt: [mobile ? x : s * 2.3, mobile ? 1.6 : 3.0, z] };
+    kf.push({ p: stopP(i) - DWELL, ...pose }, { p: stopP(i) + DWELL, ...pose });
+  }
+  const zm = -150 - NF * 20 - 4;
+  for (let i = NF; i < N; i++) place(boards[i], mobile ? 1.3 : 3.1, zm - (i - NF) * 5.5, mobile ? -0.4 : -0.7, 0.62);
+  kf.push({ p: P_MORE - 0.02, pos: [mobile ? 0 : -1.2, eye, zm + 11], tgt: [mobile ? 1.5 : 4, mobile ? 4.4 : 2.2, zm - 8] }, { p: P_MORE + 0.02, pos: [mobile ? 0 : -1.2, eye, zm + 9], tgt: [mobile ? 1.5 : 4, mobile ? 4.4 : 2.2, zm - 8] });
+  const dz = mobile ? 30 : 19;
+  kf.push({ p: 0.955, pos: [0, 3.6, END + dz], tgt: [0, 4.3, END] }, { p: 1, pos: [0, 3.6, END + dz - 2], tgt: [0, 4.3, END] });
+  keys = kf;
+}
+const pose = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
+function pathAt(p) {
+  let i = 0;
+  while (i < keys.length - 2 && p > keys[i + 1].p) i++;
+  const a = keys[i], b = keys[i + 1], t = ease(clamp((p - a.p) / Math.max(1e-6, b.p - a.p), 0, 1));
+  pose.pos.set(lerp(a.pos[0], b.pos[0], t), lerp(a.pos[1], b.pos[1], t), lerp(a.pos[2], b.pos[2], t));
+  pose.tgt.set(lerp(a.tgt[0], b.tgt[0], t), lerp(a.tgt[1], b.tgt[1], t), lerp(a.tgt[2], b.tgt[2], t));
+}
 
-            <div class="edu-card animate-in" style="margin-top: 24px;">
-                <div class="edu-icon">🎓</div>
-                <div>
-                    <h3>Siddaganga Institute of Technology</h3>
-                    <div class="edu-sub">Master of Computer Application (MCA)</div>
-                    <div class="edu-meta">Tumkur, Karnataka, India</div>
-                </div>
-            </div>
-        </div>
-    </section>
+// ----- state -----
+const track = $('#track');
+const panels = { hero: $('#p-hero'), about: $('#p-about'), kit: $('#p-kit'), exp: $('#p-exp'), work: $('#p-work'), more: $('#p-more'), contact: $('#p-contact'), focus: $('#p-focus') };
+const navLinks = [...document.querySelectorAll('.secs a')];
+const maxScroll = () => Math.max(1, track.offsetHeight - innerHeight);
+const goP = (p, smooth = true) => scrollTo({ top: p * maxScroll(), behavior: smooth && !RM ? 'smooth' : 'instant' });
+let sp = 0, mx = 0, my = 0, smx = 0, smy = 0, near = -1, hover = -1, focus = -1, ff = 0, focusAt = 0, intro = RM ? 1 : 0, dirty = true, t0 = 0, cat = -1, sec = '';
+const show = (el, on) => { if (el.classList.contains('on') !== on) { el.classList.toggle('on', on); el.inert = !on; } };
+function caption(i) {
+  const s = SITES[i];
+  $('#w-num').textContent = `${String(i + 1).padStart(2, '0')} / ${String(NF).padStart(2, '0')}  ${s.kind}`; $('#w-title').textContent = s.title; $('#w-text').textContent = s.text;
+  $('#w-link').href = s.url; $('#w-link').textContent = s.link || 'Open site';
+  panels.work.classList.toggle('at-l', sides[i] > 0 || mobile); panels.work.classList.toggle('at-r', sides[i] < 0 && !mobile);
+}
+function setFocus(i) {
+  focus = i; dirty = true;
+  if (i < 0) return;
+  focusAt = scrollY;
+  $('#f-title').textContent = SITES[i].title; $('#f-link').href = SITES[i].url; $('#f-link').textContent = SITES[i].link || 'Open site';
+}
+$('#cats').innerHTML = KIT.map((c, i) => `<button type="button" data-cat="${i}">${c.name}</button>`).join('');
+const catBtns = [...document.querySelectorAll('#cats button')];
+function setCat(i) {
+  if (i === cat) return; cat = i;
+  const c = KIT[i];
+  $('#k-count').textContent = `${String(c.items.length).padStart(2, '0')} tools`; $('#k-title').textContent = c.name; $('#k-text').textContent = c.text; $('#k-list').textContent = c.items.join(', ');
+  catBtns.forEach((b, k) => b.classList.toggle('is', k === i));
+  chips.forEach((g) => g.userData.pill.material.color.copy(g.userData.cat === i ? CHIP_ON : CHIP_OFF));
+}
+const catP = (i) => P_KIT[0] + ((i + 0.5) / KIT.length) * (P_KIT[1] - P_KIT[0]);
+catBtns.forEach((b) => b.addEventListener('click', () => goP(catP(+b.dataset.cat))));
 
-    <!-- CTA Banner -->
-    <section class="cta-banner">
-        <div class="container">
-            <div class="cta-inner animate-in">
-                <h2>Have a project in mind?</h2>
-                <p>I'm currently accepting freelance projects and contract work. Let's build something great together.
-                </p>
-                <a href="#contact" class="btn btn-primary magnetic">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.5" stroke-linecap="round">
-                        <path d="M22 2L11 13" />
-                        <path d="M22 2L15 22L11 13L2 9L22 2Z" />
-                    </svg>
-                    Start a Conversation
-                </a>
-            </div>
-        </div>
-    </section>
+// ----- input -----
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+const pick = (e) => { ptr.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera); const hit = ray.intersectObjects(boards.map((b) => b.face))[0]; return hit ? hit.object.userData.i : -1; };
+const onUI = (e) => !!e.target.closest('a, button, .pill');
+addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; hover = onUI(e) ? -1 : pick(e); document.body.style.cursor = hover >= 0 ? 'pointer' : ''; dirty = true; });
+addEventListener('click', (e) => { if (onUI(e)) return; const i = pick(e); if (i >= 0 && focus < 0) { goP(i < NF ? stopP(i) : P_MORE); setFocus(i); } else if (focus >= 0) setFocus(-1); });
+$('#w-view').addEventListener('click', () => { if (near >= 0) setFocus(near); });
+$('#f-close').addEventListener('click', () => setFocus(-1));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && focus >= 0) return setFocus(-1);
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const p = scrollY / maxScroll();
+  if (p < P_NIGHT[1] || p > P_MORE) return;
+  const cur = clamp(Math.round((p - P_W0) / P_WS), 0, NF - 1);
+  setFocus(-1); goP(stopP(clamp(cur + (e.key === 'ArrowRight' ? 1 : -1), 0, NF - 1))); e.preventDefault();
+});
+document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); setFocus(-1); goP(GO[a.dataset.go] ?? 0); }));
+addEventListener('scroll', () => { dirty = true; if (focus >= 0 && Math.abs(scrollY - focusAt) > innerHeight * 0.12) setFocus(-1); }, { passive: true });
+addEventListener('resize', () => { layout(); dirty = true; });
 
-    <!-- Contact -->
-    <section id="contact" class="contact-section">
-        <div class="container">
-            <div class="animate-in">
-                <div class="section-label">// Get in Touch</div>
-                <h2 class="section-title">Let's Build Something<br><span class="gradient-text">Together.</span>
-                </h2>
-                <p class="section-desc">I'm a freelancer actively looking for new opportunities — whether it's a
-                    Shopify storefront, a custom web app, or a front-end project from Figma to production.</p>
-            </div>
-            <div class="contact-links animate-in">
-                <a href="mailto:viondkalyan.vk05@gmail.com" class="contact-link magnetic">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect width="20" height="16" x="2" y="4" rx="2" />
-                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                    </svg>
-                    Email
-                </a>
-                <a href="tel:+918050364337" class="contact-link magnetic">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path
-                            d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                    </svg>
-                    Phone
-                </a>
-                <a href="https://www.linkedin.com/in/vinod-kalyan" target="_blank" class="contact-link magnetic">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path
-                            d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z" />
-                    </svg>
-                    LinkedIn
-                </a>
-                <a href="https://github.com/vinodkalyan05071995" target="_blank" class="contact-link magnetic">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
-                        <path
-                            d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                    </svg>
-                    GitHub
-                </a>
-            </div>
-        </div>
-    </section>
+// ----- frame -----
+const cam = new THREE.Vector3(), look = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const moving = ff > 0.001 && ff < 0.999;
+  if (RM && !dirty && !moving) return;
+  dirty = false;
+  if (!t0) t0 = now;
+  const t = RM ? 0 : (now - t0) / 1000, p = clamp(scrollY / maxScroll(), 0, 1);
+  sp = RM ? p : lerp(sp, p, 0.08); if (Math.abs(sp - p) < 1e-5) sp = p;
+  smx = lerp(smx, mx, 0.05); smy = lerp(smy, my, 0.05);
+  if (intro < 1) intro = Math.min(1, intro + 0.007);
+  const k = 1 - Math.pow(1 - intro, 3);
 
-    <footer>
-        <div class="container">
-            <div class="footer-inner">
-                <a href="#" class="logo">VK<span>.</span></a>
-                <p>Designed & Built by <span>Vinod Kalyan</span></p>
-                <p class="footer-copy">Bengaluru, India · &copy; 2026</p>
-            </div>
-        </div>
-    </footer>
+  pathAt(sp);
+  cam.copy(pose.pos); look.copy(pose.tgt);
+  cam.z += (1 - k) * 8; cam.y += (1 - k) * 2;
+  ff = RM ? (focus >= 0 ? 1 : 0) : lerp(ff, focus >= 0 ? 1 : 0, 0.07);
+  const fi = focus >= 0 ? focus : near;
+  if (ff > 0.001 && fi >= 0) { const f = focusPose[fi], e = ease(ff); cam.lerp(tmpA.set(...f.pos), e); look.lerp(tmpB.set(...f.tgt), e); }
+  const sway = 1 - ff * 0.8;
+  cam.x += smx * 0.6 * sway; cam.y += (-smy * 0.3 + Math.sin(t * 0.5) * 0.03) * sway;
+  camera.position.copy(cam); camera.lookAt(look);
+  sky.position.copy(cam);
 
-    <script src="script.js"></script>
+  // Day turns to night as the work begins
+  const n = step(P_NIGHT[0], P_NIGHT[1], sp);
+  scene.fog.color.lerpColors(DAY.fog, NIGHT.fog, n); scene.background.copy(scene.fog.color);
+  scene.fog.near = lerp(30, 16, n); scene.fog.far = lerp(190, 130, n);
+  sky.material.color.lerpColors(DAY.sky, NIGHT.sky, n);
+  floor.material.color.lerpColors(DAY.floor, NIGHT.floor, n); if (!weak) floor.material.opacity = lerp(0.8, 0.62, n);
+  hemi.intensity = lerp(0.55, 0.22, n); hemi.color.lerpColors(HEMI_D, HEMI_N, n); sun.intensity = lerp(1.1, 0, n); scene.environmentIntensity = lerp(0.55, 0.06, n);
+  stone.emissiveIntensity = n * 0.012;
+  stripMat.color.copy(AMBER).multiplyScalar(lerp(1.3, 2.3, n));
+  if (bloom) bloom.strength = lerp(0.2, 0.42, n);
+  document.body.classList.toggle('night', sp > (P_NIGHT[0] + P_NIGHT[1]) / 2);
+
+  chips.forEach((g) => { g.position.y = g.userData.y0 + Math.sin(t * 0.7 + g.userData.ph) * 0.08; });
+
+  // Which board is the walk stopped at, and which section are we in?
+  const gi = (sp - P_W0) / P_WS, inWork = sp > P_W0 - 0.02 && sp < stopP(NF - 1) + 0.022;
+  const ni = inWork && Math.abs(gi - Math.round(gi)) < 0.4 ? clamp(Math.round(gi), 0, NF - 1) : -1;
+  if (ni !== near) { near = ni; if (ni >= 0) caption(ni); }
+  if (sp > P_KIT[0] - 0.02 && sp < P_KIT[1] + 0.02) setCat(clamp(Math.floor(((sp - P_KIT[0]) / (P_KIT[1] - P_KIT[0])) * KIT.length), 0, KIT.length - 1));
+  const s = sp < 0.095 ? 'home' : sp < 0.21 ? 'about' : sp < 0.385 ? 'kit' : sp < 0.525 ? 'exp' : sp < 0.9 ? 'work' : 'contact';
+  if (s !== sec) { sec = s; navLinks.forEach((a) => a.classList.toggle('is', a.dataset.go === s)); }
+
+  const free = focus < 0, moreOn = sp > P_MORE - 0.028 && sp < P_MORE + 0.035;
+  boards.forEach((b, i) => { const want = i === focus || i === hover || i === near || (i >= NF && moreOn) ? 1 : 0; b.on.value = RM ? want : lerp(b.on.value, want, want ? 0.05 : 0.09); if (Math.abs(b.on.value - want) > 0.002) dirty = true; });
+  show(panels.hero, sp < 0.03 && free);
+  show(panels.about, sp > P_ABOUT[0] + 0.004 && sp < P_ABOUT[1] + 0.012);
+  show(panels.kit, sp > P_KIT[0] - 0.006 && sp < P_KIT[1] + 0.012);
+  show(panels.exp, sp > P_EXP[0] + 0.004 && sp < P_EXP[1] + 0.006);
+  show(panels.work, near >= 0 && free);
+  show(panels.more, moreOn && free);
+  show(panels.focus, focus >= 0);
+  show(panels.contact, sp > 0.95);
+  $('#dist').textContent = `Arcade ${String(clamp(Math.round(27 - cam.z), 0, 320)).padStart(3, '0')} / 320 m`;
+  if (composer) composer.render(); else renderer.render(scene, camera);
+}
+
+layout(); setCat(0);
+Object.values(panels).forEach((el) => { el.inert = !el.classList.contains('on'); });
+renderer.compile(scene, camera);
+window.__gl = true;
+document.documentElement.classList.remove('nogl');
+$('#loader').classList.add('done');
+requestAnimationFrame(frame);
+</script>
 </body>
-
 </html>
