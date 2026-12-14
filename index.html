@@ -68,6 +68,9 @@
 
   #p-about { right: calc(var(--pad) + 44px); top: 50%; transform: translateY(-50%); width: min(470px, calc(100vw - 2 * var(--pad))); }
   #p-about h2 { font-size: clamp(30px, 3.3vw, 48px); }
+  .portrait { width: 132px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 18px; border: 1px solid var(--line); margin-bottom: 22px; }
+  /* Zoom in on the upper body of a full-length photo */
+  .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.9); transform-origin: 45% 42%; }
   #p-about .say { margin-top: 18px; font-size: 15px; color: var(--mute); }
   .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 40px; margin-top: 26px; }
   .stats b { display: block; font-size: 30px; font-weight: 500; letter-spacing: -.05em; line-height: 1.1; }
@@ -150,6 +153,7 @@
     .h-meta { gap: 18px; }
     #p-about, #p-more { top: auto; bottom: 22px; transform: none; left: var(--pad); right: var(--pad); width: auto; }
     .stats { gap: 6px 24px; }
+    .portrait { width: 84px; margin-bottom: 14px; }
     .k-a { top: 74px; }
     .k-b { bottom: 22px; left: var(--pad); right: var(--pad); width: auto; }
     #p-exp, #p-work, #p-work.at-l, #p-work.at-r { left: var(--pad); right: var(--pad); bottom: 22px; width: auto; }
@@ -205,6 +209,7 @@
   </section>
 
   <section class="panel cloud" id="p-about">
+    <div class="portrait"><img src="assets/vinod-suit.jpg" alt="Vinod Kalyan in a blue suit" width="792" height="1188" loading="lazy"></div>
     <h2 class="big">Themes that survive <span class="dim">a real merchant.</span></h2>
     <p class="say">Seven years of front-end work, most of it on Shopify. I lead the theme development team at Ascend Themes, own the codebase architecture behind our Theme Store themes, and run weekly sprints from planning to release. Hands-on in Liquid, JavaScript, React and Node, with themes that stay fast and accessible.</p>
     <div class="stats">
